@@ -1,0 +1,130 @@
+name: Build Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Configure Git for SHA256
+        run: |
+          git config --global protocol.version 2
+          git config --global http.version HTTP/1.1
+          # Force git to use SHA256 if supported
+          if git init --object-format=sha256 --quiet 2>/dev/null; then
+            echo "SHA256 supported"
+          else
+            echo "SHA256 not supported, using SHA1"
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 31
+          ndk-version: r26c
+          cache-key: android-sdk-${{ runner.os }}-${{ hashFiles('go.sum') }}
+
+      - name: Install Fyne CLI
+        run: |
+          go install fyne.io/fyne/v2/cmd/fyne@latest
+          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+
+      - name: Set up Android environment
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+
+      - name: Download Go dependencies
+        working-directory: ./gui
+        run: go mod download
+
+      - name: Build Android APK
+        working-directory: ./gui
+        env:
+          CGO_ENABLED: 1
+          GOOS: android
+          GOARCH: arm64
+          CC: aarch64-linux-android21-clang
+          CXX: aarch64-linux-android21-clang++
+        run: |
+          fyne package -os android \
+            -appID com.lanforge.gui \
+            -name "LanForge" \
+            -icon ../../assets/icon.png \
+            -release
+
+      - name: Find APK
+        id: find-apk
+        run: |
+          APK_PATH=$(find . -name "*.apk" -type f | head -1)
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::No APK found"
+            exit 1
+          fi
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "Found APK: $APK_PATH"
+
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LanForge-APK
+          path: ${{ steps.find-apk.outputs.apk_path }}
+          retention-days: 30
+
+      - name: Create Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: ${{ steps.find-apk.outputs.apk_path }}
+          name: LanForge Android ${{ github.ref_name }}
+          body: |
+            ## LanForge Android APK
+
+            **Minecraft Bedrock LAN Proxy** - Graphical interface for Android
+
+            ### Installation
+            1. Download `LanForge.apk`
+            2. Install on Android (enable "Install unknown apps" for your browser/file manager)
+            3. Open LanForge, enter remote server address, tap **Start**
+
+            ### Features
+            - Full graphical setup (remote server, ports, version/protocol, adapter)
+            - Live dashboard with sessions, packet rates, bandwidth, logs
+            - Version/protocol spoofing (1.21.81/800, 1.21.90/818, auto-fetch, custom)
+            - Network adapter selection
+            - Live log with filtering
+
+            ### Requirements
+            - Android 7.0+ (API 24+)
+            - ARM64 device (arm64-v8a)
+            - Network access (Wi-Fi/LAN)
+
+            ### Notes
+            - Runs on port 19132 by default (may require root for privileged ports)
+            - For non-root: use `-bind 19133` and port forward on router
+            - Requires network permission (granted on first launch)
+          token: ${{ secrets.GITHUB_TOKEN }}
