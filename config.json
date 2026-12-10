@@ -1,0 +1,42 @@
+{
+  "last": {
+    "remoteHost": "147.185.221.218",
+    "remotePort": 56651,
+    "localPort": 19132,
+    "version": "1.21.81",
+    "protocol": 800,
+    "autoFetch": false,
+    "interfaceName": "",
+    "interfaceIP": "",
+    "serverGUID": 7467689770045585947
+  },
+  "recentServers": [
+    {
+      "host": "147.185.221.218",
+      "port": 56651,
+      "localPort": 19132,
+      "version": "1.21.81",
+      "protocol": 800,
+      "autoFetch": false,
+      "lastUsed": 1796907898
+    },
+    {
+      "host": "msl.bagelsmp.com",
+      "port": 19132,
+      "localPort": 19132,
+      "version": "1.21.81",
+      "protocol": 800,
+      "autoFetch": false,
+      "lastUsed": 1796902008
+    },
+    {
+      "host": "bedrock.twerion.net",
+      "port": 19132,
+      "localPort": 19132,
+      "version": "1.21.81",
+      "protocol": 800,
+      "autoFetch": false,
+      "lastUsed": 1796845469
+    }
+  ]
+}
