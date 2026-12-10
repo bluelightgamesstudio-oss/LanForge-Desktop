@@ -92,6 +92,45 @@
 5. Allow incoming connections when prompted by macOS firewall
 6. On client device: "Add Server" → use **this PC's LAN IP** and port **19132**
 
+### Android (Pre-built)
+
+#### Option A: TUI in Termux (Recommended)
+1. Install **Termux** from [F-Droid](https://f-droid.org/packages/com.termux/) or [GitHub](https://github.com/termux/termux-app/releases)
+2. In Termux:
+   ```bash
+   pkg update && pkg install -y git golang
+   ```
+3. Download `LanForge-android-arm64` from [Releases](https://github.com/bluelightgamesstudio-oss/LanForge-Desktop/releases) and copy to device:
+   ```bash
+   # On PC
+   adb push LanForge-android-arm64 /data/local/tmp/
+   # In Termux
+   cp /data/local/tmp/LanForge-android-arm64 $PREFIX/bin/lanforge
+   chmod +x $PREFIX/bin/lanforge
+   ```
+4. Run in Termux:
+   ```bash
+   lanforge
+   # Or headless:
+   lanforge -no-tui -host play.example.com -auto
+   ```
+5. Allow network permission when prompted by Android
+
+#### Option B: GUI App (APK)
+1. Download `LanForge.apk` from [Releases](https://github.com/bluelightgamesstudio-oss/LanForge-Desktop/releases)
+2. Install on Android (enable "Install unknown apps" for your file manager)
+3. Open **LanForge** app
+2. Enter remote server IP/domain and port
+3. Tap **Start**
+4. Allow network permission when prompted
+5. On client device: "Add Server" → use **this device's LAN IP** and port **19132**
+
+> **Notes:**
+> - Requires Android 7.0+ (API 24+) and ARM64 device
+> - Default port 19132 may require root (use `-bind 19133` and port forward if not rooted)
+> - Termux version requires `termux-wake-lock` to keep running in background
+> - GUI APK built via GitHub Actions on tag push
+
 ### Build from Source
 ```bash
 # Requires Go 1.23+
@@ -169,6 +208,40 @@ Settings are saved to `config.json` next to the executable:
 ### Action Bar (Dashboard bottom)
 `[ STOP ]  [ RESTART ]  [ THEME ]  [ SETTINGS ]`
 - `←` / `→` to highlight, `Enter` to activate
+
+## Quick Launch Reference
+
+| Platform | Binary | Command |
+|----------|--------|---------|
+| **Windows (TUI)** | `LanForge.exe` | Double-click or `LanForge.exe` |
+| **Windows (GUI)** | `LanForge-GUI.exe` | Double-click |
+| **Linux x86_64** | `LanForge-linux-amd64` | `chmod +x LanForge-linux-amd64 && ./LanForge-linux-amd64` |
+| **Linux ARM64** | `LanForge-linux-arm64` | `chmod +x LanForge-linux-arm64 && ./LanForge-linux-arm64` |
+| **macOS Intel** | `LanForge-darwin-amd64` | `chmod +x LanForge-darwin-amd64 && ./LanForge-darwin-amd64` |
+| **macOS Apple Silicon** | `LanForge-darwin-arm64` | `chmod +x LanForge-darwin-arm64 && ./LanForge-darwin-arm64` |
+| **Android (Termux)** | `LanForge-android-arm64` | Copy to `$PREFIX/bin/lanforge`, run `lanforge` |
+| **Android (APK)** | `LanForge.apk` | Install APK, tap app icon |
+
+### Headless / Server Mode (All Platforms)
+```bash
+# TUI headless
+LanForge -no-tui -host play.example.com -auto
+
+# With custom settings
+LanForge -no-tui -host play.example.com -port 19132 -bind 19132 -version 1.21.81 -protocol 800
+```
+
+### Common Flags
+| Flag | Description |
+|------|-------------|
+| `-no-tui` | Run without TUI (headless) |
+| `-host` | Remote server IP/domain (required with `-no-tui`) |
+| `-port` | Remote server port (default: 19132) |
+| `-bind` | Local bind port (default: 19132) |
+| `-version` | Advertised version (default: 1.21.81) |
+| `-protocol` | Advertised protocol (default: 800) |
+| `-auto` | Passthrough remote version/protocol |
+| `-interface` | Local adapter IPv4 for upstream |
 
 ## Windows Firewall
 
