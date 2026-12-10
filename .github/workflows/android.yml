@@ -12,21 +12,10 @@ permissions:
 jobs:
   build-android:
     name: Build Android APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
-      - name: Configure Git for SHA256
-        run: |
-          git config --global protocol.version 2
-          git config --global http.version HTTP/1.1
-          # Force git to use SHA256 if supported
-          if git init --object-format=sha256 --quiet 2>/dev/null; then
-            echo "SHA256 supported"
-          else
-            echo "SHA256 not supported, using SHA1"
-          fi
-
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
