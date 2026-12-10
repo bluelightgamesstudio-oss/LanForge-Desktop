@@ -70,6 +70,9 @@ jobs:
           go install fyne.io/fyne/v2/cmd/fyne@latest
           echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
 
+      - name: Copy icon to gui directory
+        run: cp assets/icon.png gui/icon.png
+
       - name: Download Go dependencies
         working-directory: ./gui
         run: go mod download
@@ -86,7 +89,7 @@ jobs:
           fyne package -os android \
             -appID com.lanforge.gui \
             -name "LanForge" \
-            -icon ../../assets/icon.png \
+            -icon icon.png \
             -release
 
       - name: Find APK
