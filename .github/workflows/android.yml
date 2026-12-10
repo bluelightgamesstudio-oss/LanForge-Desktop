@@ -44,6 +44,7 @@ jobs:
         with:
           api-level: 31
           ndk-version: r26c
+          cmdline-tools-version: "latest"
           cache-key: android-sdk-${{ runner.os }}-${{ hashFiles('go.sum') }}
 
       - name: Install Fyne CLI
